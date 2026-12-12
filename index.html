@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Context-Sensitive Grammar &amp; Linear Bounded Automata</title>
+<meta name="claude:search" content="Media pembelajaran interaktif Teori Bahasa dan Otomata tentang Context-Sensitive Grammar dan Linear Bounded Automata. Berisi simulator derivasi, penguji string a^n b^n c^n, dan animasi pita LBA. Tampilan gelap ala laboratorium, mirip modul belajar CSG.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--ink:#14202b;--mute:#5b6b7a;--line:#d3dbe3;--acc:#0a7d8c;--hot:#c2410c;--code:#e8eef3;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d141b;--card:#141e28;--ink:#e6edf3;--mute:#8da0b2;--line:#25323f;--acc:#3dd6e6;--hot:#ffa657;--code:#0a1016;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d141b;--card:#141e28;--ink:#e6edf3;--mute:#8da0b2;--line:#25323f;--acc:#3dd6e6;--hot:#ffa657;--code:#0a1016;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Bricolage Grotesque",system-ui,sans-serif}
+.m{font-family:"IBM Plex Mono",ui-monospace,monospace}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:18px;align-items:center;padding:12px 20px;overflow-x:auto;white-space:nowrap}
+nav b{color:var(--acc);margin-right:auto}
+nav a{color:var(--mute);text-decoration:none;font-size:15px}
+nav a:hover{color:var(--ink)}
+nav button{background:none;border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:3px 10px;cursor:pointer}
+main{max-width:920px;margin:0 auto;padding:0 20px 60px}
+.hero{padding:72px 0 48px}
+.hero h1{font-size:clamp(40px,8vw,84px);line-height:.98;font-weight:800;margin:0 0 20px;letter-spacing:-.03em}
+.hero h1 span{display:block;color:var(--acc)}
+.hero p{max-width:56ch;color:var(--mute);font-size:19px}
+.rule{margin-top:28px;display:inline-block;padding:14px 18px;border:1px solid var(--acc);border-radius:8px;font-size:22px}
+.rule small{display:block;color:var(--mute);font-size:13px;margin-top:4px}
+section{padding:44px 0;border-top:1px solid var(--line)}
+h2{font-size:clamp(26px,4vw,38px);line-height:1.15;margin:0 0 14px;letter-spacing:-.02em}
+p{max-width:68ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px;margin:18px 0}
+.sc{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:15px}
+th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+th{background:var(--code)}
+.step{display:flex;gap:14px;align-items:baseline;padding:10px 0;border-bottom:1px dashed var(--line);opacity:.25;transition:opacity .25s}
+.step.on{opacity:1}
+.step .s{font-size:22px;color:var(--hot);min-width:9ch}
+.step .r{color:var(--mute);font-size:14px}
+button.b,input{font:inherit}
+button.b{background:var(--acc);color:var(--bg);border:0;border-radius:7px;padding:8px 16px;cursor:pointer;font-weight:600;margin:4px 6px 0 0}
+button.b.g{background:none;color:var(--ink);border:1px solid var(--line)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+input{background:var(--code);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:8px 12px;width:min(260px,100%)}
+#res{margin-top:12px;min-height:1.6em}
+.ok{color:#16a34a}.no{color:var(--hot)}
+.tape{display:flex;gap:4px;margin:14px 0;overflow-x:auto;padding-bottom:6px}
+.cell{min-width:44px;height:52px;border:1px solid var(--line);border-radius:6px;display:grid;place-items:center;font-size:20px;background:var(--code);position:relative}
+.cell.h{border-color:var(--hot);box-shadow:0 0 0 2px var(--hot)}
+.cell.bd{color:var(--mute)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:640px){.two{grid-template-columns:1fr}}
+.me{display:grid;grid-template-columns:96px 1fr;gap:18px;align-items:center}
+.av{width:96px;height:96px;border-radius:50%;background:var(--acc);color:var(--bg);display:grid;place-items:center;font-size:34px;font-weight:800}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 16px}
+dt{color:var(--mute)}dd{margin:0;font-weight:600}
+ol.ref li{margin-bottom:10px}
+footer{border-top:1px solid var(--line);padding:24px 20px;text-align:center;color:var(--mute);font-size:14px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.step{transition:none}}
+</style>
+</head>
+<body>
+<nav><b class="m">CSG//LAB</b><a href="#materi">Materi</a><a href="#simulasi">Simulator</a><a href="#lba">LBA</a><a href="#penyusun">Penyusun</a><a href="#pustaka">Pustaka</a><button id="tg" aria-label="Ganti tema">◐</button></nav>
+<main>
+<div class="hero">
+<p class="m" style="color:var(--acc);margin:0 0 10px">Teori Bahasa &amp; Otomata</p>
+<h1>Context-Sensitive <span>Grammar.</span></h1>
+<p>Pelajari tata bahasa peka konteks, cara aturan produksinya bekerja, dan mesin yang mengenalinya: Linear Bounded Automata. Ada simulator yang bisa kamu jalankan sendiri.</p>
+<div class="rule m">αAβ → αγβ<small>A diganti γ hanya jika dikelilingi α di kiri dan β di kanan</small></div>
+</div>
+
+<section id="materi">
+<h2>Apa itu Context-Sensitive Grammar?</h2>
+<p>Context-Sensitive Grammar (CSG) adalah tata bahasa Type-1 pada hierarki Chomsky. Pada CSG, sebuah nonterminal baru boleh diganti kalau simbol di sekitarnya cocok dengan yang disyaratkan aturan. Jadi penggantian tidak lagi “bebas”, seperti pada Context-Free Grammar.</p>
+<p>Grammar ini dibangun dari empat komponen: himpunan nonterminal, himpunan terminal, himpunan aturan produksi, dan satu simbol awal. Syarat pentingnya adalah aturan tidak boleh memperpendek string: untuk setiap produksi u → v berlaku |u| ≤ |v|. Bahasa yang dihasilkan disebut Context-Sensitive Language (CSL).</p>
+<p>Contoh klasiknya adalah L = { aⁿbⁿcⁿ | n ≥ 1 }. Bahasa ini tidak bisa dibuat oleh grammar context-free, karena stack hanya bisa mencocokkan dua kelompok simbol, bukan tiga.</p>
+
+<h2 style="margin-top:36px">Posisi CSG dalam hierarki Chomsky</h2>
+<div class="card sc"><table>
+<tr><th>Tipe</th><th>Grammar</th><th>Bentuk aturan</th><th>Mesin pengenal</th><th>Contoh bahasa</th></tr>
+<tr><td>Type-0</td><td>Unrestricted</td><td>α → β</td><td>Turing Machine</td><td>Semua yang bisa dihitung</td></tr>
+<tr><td>Type-1</td><td>Context-Sensitive</td><td>αAβ → αγβ</td><td>Linear Bounded Automata</td><td class="m">aⁿbⁿcⁿ</td></tr>
+<tr><td>Type-2</td><td>Context-Free</td><td>A → γ</td><td>Pushdown Automata</td><td class="m">aⁿbⁿ</td></tr>
+<tr><td>Type-3</td><td>Regular</td><td>A → aB | a</td><td>Finite Automata</td><td class="m">(ab)*</td></tr>
+</table></div>
+<p>Cakupannya bertingkat: Regular ⊂ Context-Free ⊂ Context-Sensitive ⊂ Unrestricted. Semakin tinggi tipenya, semakin banyak bahasa yang bisa dibangun, tetapi semakin berat mesin yang dibutuhkan.</p>
+</section>
+
+<section id="simulasi">
+<h2>Simulator derivasi aⁿbⁿcⁿ</h2>
+<p>Grammar berikut membangkitkan aⁿbⁿcⁿ. Tekan “Langkah berikutnya” untuk menurunkan string aabbcc dari S, satu aturan per langkah.</p>
+<div class="card m" style="font-size:15px">
+S → aSBC | aBC<br>CB → BC<br>aB → ab &nbsp; bB → bb<br>bC → bc &nbsp; cC → cc
+</div>
+<div class="card m" id="steps"></div>
+<button class="b" id="nx">Langkah berikutnya</button><button class="b g" id="rs">Ulangi</button>
+
+<h2 style="margin-top:40px">Uji string</h2>
+<p>Ketik string yang hanya berisi a, b, dan c. Penguji akan memeriksa apakah string itu ada di L.</p>
+<div class="card">
+<input id="in" class="m" value="aabbcc" aria-label="String uji" autocomplete="off"> <button class="b" id="ts">Uji</button>
+<div id="res" class="m"></div>
+<p class="m" style="color:var(--mute);font-size:14px;margin-bottom:0">Contoh benar: abc, aabbcc, aaabbbccc. Contoh salah: aabcc, abcabc, ε.</p>
+</div>
+</section>
+
+<section id="lba">
+<h2>Linear Bounded Automata</h2>
+<p>LBA adalah Turing Machine yang pitanya dibatasi sepanjang input, ditambah penanda batas kiri ⊢ dan kanan ⊣. Kepala boleh membaca, menulis, dan bergerak, tetapi tidak boleh keluar dari batas itu. Ruang kerjanya O(n) dengan n panjang input. LBA nondeterministik mengenali tepat kelas bahasa context-sensitive, dan inilah hubungan formal CSG dengan LBA.</p>
+<div class="two">
+<div class="card"><b>Turing Machine</b><p style="margin:6px 0 0">Pita tak terbatas. Ruang kerja tidak dibatasi oleh panjang input.</p></div>
+<div class="card"><b>Linear Bounded Automata</b><p style="margin:6px 0 0">Pita hanya sepanjang input (kali konstanta). Cukup untuk mengenali CSL.</p></div>
+</div>
+<h2 style="font-size:24px;margin-top:28px">Cara LBA memeriksa aabbcc</h2>
+<p>Mesin mencoret satu a (jadi X), satu b (jadi Y), dan satu c (jadi Z) pada setiap putaran. String diterima kalau semuanya habis tercoret bersamaan.</p>
+<div class="card">
+<div class="tape m" id="tp" aria-live="polite"></div>
+<div id="nt" style="min-height:1.6em"></div>
+<button class="b" id="pl">Jalankan</button><button class="b g" id="st">Satu langkah</button><button class="b g" id="rt">Ulangi</button>
+</div>
+</section>
+
+<section id="penyusun">
+<h2>Tentang penyusun</h2>
+<div class="card me">
+<div class="av" aria-hidden="true">NS</div>
+<dl><dt>Nama</dt><dd>Nadhief Satrio Utomo</dd><dt>NIM</dt><dd class="m">D121251070</dd><dt>Kelas</dt><dd>A</dd><dt>Program studi</dt><dd>Teknik Informatika</dd></dl>
+</div>
+</section>
+
+<section id="pustaka">
+<h2>Daftar pustaka</h2>
+<ol class="ref">
+<li>Hopcroft, J. E., Motwani, R., &amp; Ullman, J. D. (2006). <i>Introduction to Automata Theory, Languages, and Computation</i> (3rd ed.). Pearson.</li>
+<li>Sipser, M. (2012). <i>Introduction to the Theory of Computation</i> (3rd ed.). Cengage Learning.</li>
+<li>Linz, P. (2017). <i>An Introduction to Formal Languages and Automata</i> (6th ed.). Jones &amp; Bartlett Learning.</li>
+</ol>
+</section>
+</main>
+<footer>Media pembelajaran Teori Bahasa &amp; Otomata · Nadhief Satrio Utomo · D121251070 · Teknik Informatika kelas A</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+$('tg').onclick=()=>{const r=document.documentElement,d=r.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');r.dataset.theme=d==='dark'?'light':'dark'};
+/* simulator derivasi */
+const D=[['S','mulai dari simbol awal'],['aSBC','S → aSBC'],['aaBCBC','S → aBC'],['aaBBCC','CB → BC'],['aabBCC','aB → ab'],['aabbCC','bB → bb'],['aabbcC','bC → bc'],['aabbcc','cC → cc']];
+let k=0;const box=$('steps');
+box.innerHTML=D.map((d,i)=>`<div class="step" id="s${i}"><span class="s">${d[0]}</span><span class="r">${i?'⇒ '+d[1]:d[1]}</span></div>`).join('');
+function showD(){D.forEach((_,i)=>$('s'+i).classList.toggle('on',i<=k));$('nx').disabled=k>=D.length-1}
+$('nx').onclick=()=>{if(k<D.length-1){k++;showD()}};$('rs').onclick=()=>{k=0;showD()};showD();
+/* uji string */
+function test(){const s=$('in').value.trim(),m=/^(a+)(b+)(c+)$/.exec(s),r=$('res');
+if(!s){r.innerHTML='<span class="no">Isi string dulu.</span>';return}
+if(!/^[abc]+$/.test(s)){r.innerHTML='<span class="no">Hanya boleh huruf a, b, dan c.</span>';return}
+if(m&&m[1].length===m[2].length&&m[2].length===m[3].length)r.innerHTML=`<span class="ok">Diterima: ${s} = a<sup>${m[1].length}</sup>b<sup>${m[1].length}</sup>c<sup>${m[1].length}</sup></span>`;
+else r.innerHTML='<span class="no">Ditolak: urutan harus a, b, lalu c, dengan jumlah yang sama.</span>'}
+$('ts').onclick=test;$('in').onkeydown=e=>{if(e.key==='Enter')test()};test();
+/* pita LBA */
+const W='aabbcc',n=2;let F=[];
+(function(){let t=['⊢',...W,'⊣'],f=[{t:[...t],h:1,n:'Kepala di awal input.'}];
+for(let i=0;i<n;i++){const A=1+i,B=1+n+i,C=1+2*n+i;
+t[A]='X';f.push({t:[...t],h:A,n:`Putaran ${i+1}: coret satu a menjadi X.`});
+t[B]='Y';f.push({t:[...t],h:B,n:`Coret satu b menjadi Y.`});
+t[C]='Z';f.push({t:[...t],h:C,n:`Coret satu c menjadi Z.`})}
+f.push({t:[...t],h:t.length-1,n:'Semua simbol tercoret bersamaan: input diterima.'});F=f})();
+let p=0,tm=null;
+function draw(){const f=F[p];$('tp').innerHTML=f.t.map((c,i)=>`<div class="cell${i===f.h?' h':''}${c==='⊢'||c==='⊣'?' bd':''}">${c}</div>`).join('');$('nt').textContent=f.n}
+function stop(){clearInterval(tm);tm=null;$('pl').textContent='Jalankan'}
+$('st').onclick=()=>{stop();if(p<F.length-1){p++;draw()}};
+$('rt').onclick=()=>{stop();p=0;draw()};
+$('pl').onclick=()=>{if(tm){stop();return}if(p>=F.length-1)p=0;$('pl').textContent='Jeda';draw();tm=setInterval(()=>{if(p<F.length-1){p++;draw()}else stop()},800)};
+draw();
+</script>
+</body>
+</html>
